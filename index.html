@@ -1,0 +1,331 @@
+<style>
+  :root{
+    --bg:#07090a; --card:#13171b; --card2:#0c0f12; --bd:#23282e; --bd2:#1f242a;
+    --text:#eef1f3; --sub:#8a929b; --dim:#565d66; --faint:#3a3f46;
+    --teal:#22d3a6; --tealbg:#102019; --tealbd:#1d4034;
+    --amber:#f0a93b; --red:#ff5d4d;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);margin:0;
+    -webkit-text-size-adjust:100%;}
+  .wrap{max-width:600px;margin:0 auto;padding:0 16px 64px;}
+
+  /* Sticky summary */
+  .summary{position:sticky;top:0;z-index:10;background:rgba(7,9,10,.92);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--bd);margin:0 -16px 18px;padding:14px 16px;}
+  .summary .row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;max-width:600px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;}
+  .sumval{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;line-height:1;}
+  .mpp-hrs{font-size:34px;color:var(--teal);}
+  .mpp-hrs.neg{color:var(--red);}
+  .exp{text-align:right;}
+  .exp .sumval{font-size:20px;color:var(--text);}
+  .exp .sumval.neg{color:var(--red);}
+  .exp .eyebrow{color:var(--dim);}
+  .winner-chip{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:1px;
+    text-transform:uppercase;color:var(--teal);background:var(--tealbg);
+    border:1px solid var(--tealbd);border-radius:999px;padding:3px 9px;margin-top:6px;}
+
+  h1{font-size:20px;font-weight:700;margin:14px 0 2px;letter-spacing:-.01em;}
+  .subtitle{color:var(--sub);font-size:12px;margin:0 0 4px;}
+
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px;}
+  .card > .label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1.4px;
+    color:var(--sub);text-transform:uppercase;margin-bottom:12px;}
+  .card .foot{color:var(--faint);font-size:11px;font-family:var(--sans);margin-top:10px;line-height:1.45;}
+
+  .field{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bd2);}
+  .field:first-of-type{border-top:0;}
+  .field .name{flex:1;font-size:14px;color:var(--text);}
+  .hm{display:flex;align-items:center;gap:4px;}
+  input[type=number]{width:56px;background:var(--card2);border:1px solid var(--bd);border-radius:8px;
+    color:var(--text);font-family:var(--mono);font-size:15px;text-align:right;padding:7px 8px;
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield;}
+  input.m{width:44px;}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]:focus,select:focus,input[type=text]:focus{outline:none;border-color:var(--teal);}
+  .unit{color:var(--dim);font-family:var(--mono);font-size:13px;}
+
+  .toggle{display:flex;align-items:center;gap:10px;padding:2px 0 10px;}
+  .toggle .name{flex:1;font-size:14px;color:var(--sub);}
+  .switch{position:relative;width:46px;height:27px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .track{position:absolute;inset:0;background:var(--card2);border:1px solid var(--bd);border-radius:999px;transition:.15s;}
+  .track:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:var(--sub);border-radius:50%;transition:.15s;}
+  .switch input:checked + .track{background:var(--tealbg);border-color:var(--tealbd);}
+  .switch input:checked + .track:before{transform:translateX(19px);background:var(--teal);}
+
+  .item{border-top:1px solid var(--bd2);padding:10px 0;}
+  .item:first-child{border-top:0;}
+  .item .top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  select{flex:1;background:var(--card2);border:1px solid var(--bd);border-radius:8px;color:var(--text);
+    font-family:var(--sans);font-size:13px;padding:7px 8px;max-width:100%;}
+  .sign{flex:none;width:40px;height:34px;border:1px solid var(--bd);border-radius:8px;background:var(--card2);
+    font-family:var(--mono);font-size:18px;font-weight:600;cursor:pointer;}
+  .sign.pos{color:var(--teal);border-color:var(--tealbd);}
+  .sign.neg{color:var(--amber);border-color:#4a3a16;}
+  .del{flex:none;width:34px;height:34px;border:1px solid var(--bd);border-radius:8px;background:transparent;
+    color:var(--dim);font-size:16px;cursor:pointer;}
+  .del:hover{color:var(--red);border-color:#4a1f1a;}
+  .item .amt{display:flex;align-items:center;gap:10px;}
+  .item .amt .name{flex:1;font-size:13px;color:var(--sub);}
+  .addbtn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;color:var(--teal);
+    font-family:var(--sans);font-size:14px;cursor:pointer;padding:8px 0 0;}
+
+  .ratefield input[type=number]{width:120px;text-align:right;}
+
+  /* Result breakdown */
+  .res .rrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--bd2);}
+  .res .rrow:first-of-type{border-top:0;}
+  .res .rrow .rname{font-size:14px;color:var(--text);}
+  .res .rrow .rval{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;color:var(--text);}
+  .res .rrow.win .rname{color:var(--teal);}
+  .res .rrow.win .rval{color:var(--teal);}
+  .res .rrow.strong .rname{font-weight:600;}
+  .res .rrow.strong .rval{font-size:17px;font-weight:600;color:var(--teal);}
+  .res .rrow.strong .rval.neg{color:var(--red);}
+  .res .divider{height:1px;background:var(--bd);margin:6px 0;}
+  .check{color:var(--teal);font-size:12px;margin-left:6px;}
+
+  .foot-note{color:var(--faint);font-size:11px;line-height:1.5;margin-top:18px;text-align:center;}
+  .reset{background:transparent;border:1px solid var(--bd);color:var(--sub);font-family:var(--mono);
+    font-size:11px;letter-spacing:1px;border-radius:999px;padding:7px 14px;cursor:pointer;margin-top:14px;}
+  .reset:hover{border-color:var(--red);color:var(--red);}
+</style>
+
+<div class="wrap">
+  <div class="summary">
+    <div class="row">
+      <div>
+        <div class="eyebrow">MPP Hours</div>
+        <div id="sumMPP" class="sumval mpp-hrs">0h 00m</div>
+        <div id="sumWinner" class="winner-chip">Greater of Published</div>
+      </div>
+      <div class="exp">
+        <div class="eyebrow">Expected MPP</div>
+        <div id="sumExp" class="sumval">—</div>
+      </div>
+    </div>
+  </div>
+
+  <h1>Monthly Productivity Pay</h1>
+  <p class="subtitle">Cathay COS18 — greater of Net Published vs Net Finalised.</p>
+
+  <!-- Published -->
+  <div class="card">
+    <span class="label">Published Roster</span>
+    <div class="field"><span class="name">Operating Block</span><span class="hm"><input type="number" id="pub_op_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="pub_op_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <div class="field"><span class="name">Positioning (raw)</span><span class="hm"><input type="number" id="pub_pos_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="pub_pos_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <div class="field"><span class="name">Training / Simulator</span><span class="hm"><input type="number" id="pub_trn_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="pub_trn_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+  </div>
+
+  <!-- Finalised -->
+  <div class="card">
+    <span class="label">Finalised Roster</span>
+    <div class="toggle">
+      <span class="name">Actual operating block differs</span>
+      <label class="switch"><input type="checkbox" id="fin_op_override"><span class="track"></span></label>
+    </div>
+    <div class="field" id="fin_op_row" style="display:none"><span class="name">Operating Block (actual)</span><span class="hm"><input type="number" id="fin_op_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="fin_op_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <div class="field"><span class="name">Positioning (raw)</span><span class="hm"><input type="number" id="fin_pos_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="fin_pos_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <div class="field"><span class="name">Training / Simulator</span><span class="hm"><input type="number" id="fin_trn_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="fin_trn_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <p class="foot">Operating reuses the Published figure unless you enter an actual — e.g. a flight ran longer than published.</p>
+  </div>
+
+  <!-- Self -->
+  <div class="card">
+    <span class="label">Self-Initiated Changes</span>
+    <div id="selfItems"></div>
+    <button class="addbtn" data-add="self">+ Add change</button>
+    <p class="foot">Affect both Net Published and Net Finalised.</p>
+  </div>
+
+  <!-- Company -->
+  <div class="card">
+    <span class="label">Company-Initiated Changes</span>
+    <div id="companyItems"></div>
+    <button class="addbtn" data-add="company">+ Add change</button>
+    <p class="foot">Affect Net Finalised only.</p>
+  </div>
+
+  <!-- Reserve -->
+  <div class="card">
+    <span class="label">Reserve</span>
+    <div class="field"><span class="name">Reserve / Standby Call-Out</span><span class="hm"><input type="number" id="res_h" min="0" placeholder="0"><span class="unit">h</span><input class="m" type="number" id="res_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <p class="foot">Added after the greater-of comparison.</p>
+  </div>
+
+  <!-- MMBH + rate -->
+  <div class="card">
+    <span class="label">Minimum &amp; Pay</span>
+    <div class="field"><span class="name">MMBH (monthly minimum)</span><span class="hm"><input type="number" id="mmbh_h" min="0" placeholder="49"><span class="unit">h</span><input class="m" type="number" id="mmbh_m" min="0" max="59" placeholder="00"><span class="unit">m</span></span></div>
+    <div class="field ratefield"><span class="name">MPP hourly rate</span><span class="hm"><input type="number" id="rate" min="0" step="0.01" placeholder="0"></span></div>
+    <p class="foot">Expected MPP = MPP Hours × hourly rate.</p>
+  </div>
+
+  <!-- Result breakdown -->
+  <div class="card res">
+    <span class="label">Result</span>
+    <div class="rrow" id="row_np"><span class="rname">Net Published</span><span class="rval" id="val_np">0h 00m</span></div>
+    <div class="rrow" id="row_nf"><span class="rname">Net Finalised</span><span class="rval" id="val_nf">0h 00m</span></div>
+    <div class="divider"></div>
+    <div class="rrow strong"><span class="rname">MPP Hours</span><span class="rval" id="val_mpp">0h 00m</span></div>
+    <div class="rrow"><span class="rname">Positioning Allowance</span><span class="rval" id="val_pos">0h 00m</span></div>
+  </div>
+
+  <div style="text-align:center"><button class="reset" id="resetBtn">Reset</button></div>
+  <p class="foot-note">Estimate only — always verify against your company pay statement.<br>Not affiliated with Cathay Pacific.</p>
+</div>
+
+<script>
+(function(){
+  const SELF_CATS=["Unfit/Sick","Mutual Swap","Annual Leave","Late Reporting","Missing Immigration Doc","Training Incomplete","Other Self-Initiated"];
+  const CO_CATS=["Flight Cancellation","Non-Published Reserve Call-Out","Operating Duty Added","Aircraft Swap","Crew Substitution","Schedule Extension","Duty Conversion","Other Company-Initiated"];
+  const KEY="mpp-calc-v1";
+  const $=id=>document.getElementById(id);
+
+  let items={self:[],company:[]};
+
+  function num(id){const v=parseInt($(id).value,10);return isNaN(v)?0:v;}
+  function mins(hId,mId){return num(hId)*60 + Math.min(59,Math.max(0,num(mId)));}
+  function hm(dh){
+    const t=Math.round(dh*60), s=t<0?"-":"", a=Math.abs(t);
+    return s+Math.floor(a/60)+"h "+String(a%60).padStart(2,"0")+"m";
+  }
+  function money(v){return Math.round(v).toLocaleString("en-US");}
+
+  function renderItems(kind){
+    const host=$(kind+"Items"); host.innerHTML="";
+    const cats=kind==="self"?SELF_CATS:CO_CATS;
+    items[kind].forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="item";
+      const opts=cats.map(c=>`<option ${c===it.cat?"selected":""}>${c}</option>`).join("");
+      row.innerHTML=
+        `<div class="top">
+           <select data-k="${kind}" data-i="${i}" data-f="cat">${opts}</select>
+           <button class="sign ${it.pos?"pos":"neg"}" data-k="${kind}" data-i="${i}" data-f="sign">${it.pos?"＋":"－"}</button>
+           <button class="del" data-k="${kind}" data-i="${i}" data-f="del">×</button>
+         </div>
+         <div class="amt"><span class="name">Amount</span><span class="hm">
+           <input type="number" min="0" value="${it.h||""}" placeholder="0" data-k="${kind}" data-i="${i}" data-f="h"><span class="unit">h</span>
+           <input class="m" type="number" min="0" max="59" value="${it.m||""}" placeholder="00" data-k="${kind}" data-i="${i}" data-f="m"><span class="unit">m</span>
+         </span></div>`;
+      host.appendChild(row);
+    });
+  }
+
+  function itemHours(kind){
+    return items[kind].reduce((sum,it)=>{
+      const mn=(it.h||0)*60 + Math.min(59,Math.max(0,it.m||0));
+      return sum + (it.pos?1:-1)*mn/60;
+    },0);
+  }
+
+  function compute(){
+    const opPub=mins("pub_op_h","pub_op_m")/60;
+    const posPub=mins("pub_pos_h","pub_pos_m")/60;
+    const trnPub=mins("pub_trn_h","pub_trn_m")/60;
+    const posFin=mins("fin_pos_h","fin_pos_m")/60;
+    const trnFin=mins("fin_trn_h","fin_trn_m")/60;
+    const reserve=mins("res_h","res_m")/60;
+    const mmbh=mins("mmbh_h","mmbh_m")/60;
+    const rate=parseFloat($("rate").value)||0;
+    const override=$("fin_op_override").checked;
+    const opFin=override?mins("fin_op_h","fin_op_m")/60:opPub;
+
+    const selfTotal=itemHours("self");
+    const companyTotal=itemHours("company");
+
+    const otPub=opPub+trnPub+selfTotal;
+    const otFin=opFin+trnFin+selfTotal+companyTotal;
+    const netPub=otPub+posPub/4;
+    const netFin=otFin+posFin/4;
+    const pubWins=netPub>=netFin;
+    const mpp=(pubWins?otPub:otFin)+reserve-mmbh;
+    const posAllow=pubWins?posPub:posFin;
+
+    // Summary
+    const sm=$("sumMPP"); sm.textContent=hm(mpp); sm.classList.toggle("neg",mpp<0);
+    $("sumWinner").textContent="Greater of "+(pubWins?"Published":"Finalised");
+    const se=$("sumExp");
+    if(rate>0){ se.textContent=money(mpp*rate); se.classList.toggle("neg",mpp<0);} else { se.textContent="—"; se.classList.remove("neg"); }
+
+    // Breakdown
+    $("val_np").textContent=hm(netPub);
+    $("val_nf").textContent=hm(netFin);
+    $("row_np").classList.toggle("win",pubWins);
+    $("row_nf").classList.toggle("win",!pubWins);
+    $("row_np").querySelector(".rname").innerHTML="Net Published"+(pubWins?'<span class="check">✓</span>':"");
+    $("row_nf").querySelector(".rname").innerHTML="Net Finalised"+(!pubWins?'<span class="check">✓</span>':"");
+    const vm=$("val_mpp"); vm.textContent=hm(mpp); vm.classList.toggle("neg",mpp<0);
+    $("val_pos").textContent=hm(posAllow);
+
+    save();
+  }
+
+  // Persistence
+  function save(){
+    const scalars={};
+    document.querySelectorAll("input[type=number]").forEach(el=>{if(el.id)scalars[el.id]=el.value;});
+    scalars["fin_op_override"]=$("fin_op_override").checked;
+    localStorage.setItem(KEY,JSON.stringify({scalars,items}));
+  }
+  function load(){
+    try{
+      const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+      if(d.items){items=d.items;}
+      if(d.scalars){
+        Object.entries(d.scalars).forEach(([k,v])=>{
+          if(k==="fin_op_override"){$("fin_op_override").checked=!!v;}
+          else if($(k)){$(k).value=v;}
+        });
+      }
+    }catch(e){}
+  }
+
+  // Events
+  document.addEventListener("input",e=>{
+    const t=e.target;
+    if(t.dataset && t.dataset.k){
+      const it=items[t.dataset.k][+t.dataset.i];
+      if(t.dataset.f==="h")it.h=parseInt(t.value,10)||0;
+      if(t.dataset.f==="m")it.m=parseInt(t.value,10)||0;
+      if(t.dataset.f==="cat")it.cat=t.value;
+    }
+    if(t.id==="fin_op_override"){}
+    compute();
+  });
+  document.addEventListener("change",e=>{ if(e.target.dataset&&e.target.dataset.f==="cat"){ items[e.target.dataset.k][+e.target.dataset.i].cat=e.target.value; compute(); } });
+  document.addEventListener("click",e=>{
+    const t=e.target;
+    if(t.dataset && t.dataset.add){
+      const kind=t.dataset.add, cats=kind==="self"?SELF_CATS:CO_CATS;
+      items[kind].push({cat:cats[0],pos:true,h:0,m:0});
+      renderItems(kind); compute();
+    }
+    if(t.classList.contains("sign")){
+      const it=items[t.dataset.k][+t.dataset.i]; it.pos=!it.pos; renderItems(t.dataset.k); compute();
+    }
+    if(t.classList.contains("del")){
+      items[t.dataset.k].splice(+t.dataset.i,1); renderItems(t.dataset.k); compute();
+    }
+    if(t.id==="resetBtn"){
+      localStorage.removeItem(KEY);
+      document.querySelectorAll("input[type=number]").forEach(el=>el.value="");
+      $("fin_op_override").checked=false; $("fin_op_row").style.display="none";
+      items={self:[],company:[]}; renderItems("self"); renderItems("company"); compute();
+    }
+  });
+  $("fin_op_override").addEventListener("change",()=>{ $("fin_op_row").style.display=$("fin_op_override").checked?"flex":"none"; compute(); });
+
+  // Init
+  load();
+  if(!$("mmbh_h").value && !$("mmbh_m").value){$("mmbh_h").value="49";$("mmbh_m").value="0";}
+  $("fin_op_row").style.display=$("fin_op_override").checked?"flex":"none";
+  renderItems("self"); renderItems("company");
+  compute();
+})();
+</script>
